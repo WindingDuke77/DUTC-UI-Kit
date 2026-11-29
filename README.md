@@ -11,6 +11,8 @@ DUTC scripts: dark screens, a header with hazard stripes, striped lists, clear s
 |---|---|
 | [`kit/DutcScreenKit.cs`](kit/DutcScreenKit.cs) | The drawing code. One block you paste at the end of your script. About 8,000 of the game's 100,000 characters, less if you delete the optional parts. |
 | [`starter/Script.cs`](starter/Script.cs) | A small, complete script made with the kit (a battery list with two screens). Copy it and change it. |
+| [`designer/index.html`](designer/index.html) | Lay out a screen in your browser and get the script for it. One file, nothing to install. |
+| [`AGENTS.md`](AGENTS.md) | Instructions for AI assistants, so an AI writes a script that fits the kit and the game's limits. |
 | [`STYLE.md`](STYLE.md) | The rules of the look: colours and what they mean, sizes, how tags work. |
 | [`tools/`](tools) | Compile-check your script and draw its screens to PNG **without starting the game**. |
 | [`art/`](art) | Templates for the Workshop icon, banner and gallery cards. |
@@ -29,6 +31,31 @@ DUTC scripts: dark screens, a header with hazard stripes, striped lists, clear s
 
 The starter compiles against the game's own files and its screens above were drawn offline by the
 tool in this repo. It has not been run in game yet; if something is off, please open an issue.
+
+## Design a screen in your browser
+
+Download this repo and open [`designer/index.html`](designer/index.html) in a browser. Pick an
+accent colour and a tag, stack gauges, tiles, text lines and a list, and watch the preview.
+**Copy script** gives you a complete script with the kit already pasted in. It compiles as it
+is and shows sample values; put your real numbers in its `Read()` function.
+
+- A screen takes one list, and the list is always the last part: it fills the rest of the screen.
+- The preview uses your browser's fonts. It is close to the game, not exact.
+- `verify.ps1` compiles and draws the scripts the designer writes for three test designs. Like
+  the starter, they have not been run in game yet.
+
+## Let an AI write the rest
+
+[`AGENTS.md`](AGENTS.md) tells an AI assistant how to write a script in this look: what the game
+allows, how the kit is used, and the mistakes to stay away from.
+
+- In the designer, say what the screens should show and press **Copy AI prompt**. It packs the
+  instructions, your script and your request. Paste it into any AI chat.
+- A coding agent that works in a copy of this repo (Claude Code, Codex, Cursor and others) reads
+  `AGENTS.md` by itself.
+- Or paste `AGENTS.md` and `kit/DutcScreenKit.cs` into a chat and say what you want.
+
+An AI cannot press Check Code for you. Check what it gives you in game before you publish it.
 
 ## Use the kit in your own script
 
@@ -64,7 +91,8 @@ powershell -ExecutionPolicy Bypass -File verify.ps1
 ```
 
 That checks this repo: it compiles the kit and the starter the way the in-game **Check Code**
-button would, and draws the starter's screens into `out\png`. A Steam install is found by itself.
+button would, draws the starter's screens into `out\png`, and does the same for the scripts
+the designer writes (that last part runs the page in Microsoft Edge). A Steam install is found by itself.
 If yours is somewhere else, set the folder first:
 `$env:SEBin = "D:\Games\SpaceEngineers\Bin64"`
 

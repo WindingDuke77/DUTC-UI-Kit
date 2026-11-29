@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUTC Screen Designer</title>
+<style>
+:root{--bg:#0B0E15;--panel:#121620;--code:#080A10;--line:#232A38;--text:#D2DCEB;--dim:#9AA4B8;--accent:#46C8D2;--warn:#FFBE3C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;background:var(--panel);border-bottom:3px solid var(--accent)}
+.brand{font:700 14px/1 "Cascadia Mono",Consolas,monospace;letter-spacing:.22em}
+.haz{display:flex;gap:5px}
+.haz i{width:6px;height:20px;background:var(--accent);transform:skewX(-24deg)}
+h1{margin:0;font:700 26px/1 Bahnschrift,"Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.sub{color:var(--dim);font-size:14px}
+main{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px 20px;align-items:start}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h2{margin:0;font:700 18px/1.1 Bahnschrift,"Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.row>label{flex:1 1 110px}
+input,select,textarea,button{font:14px/1.3 "Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--code);border:1px solid var(--line);border-radius:5px;padding:7px 9px;min-width:0;width:100%}
+button{width:auto;cursor:pointer;background:#1A2030}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=color]{padding:2px;height:35px}
+input.tag{text-transform:uppercase;font-family:"Cascadia Mono",Consolas,monospace}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.radio{flex:none;flex-direction:row;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text)}
+.radio input{width:auto}
+fieldset{margin:0;border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px;position:relative;min-width:0}
+legend{padding:0 6px;font:700 13px/1 "Cascadia Mono",Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.tools{position:absolute;top:-15px;right:10px;display:flex;gap:4px;background:var(--panel);padding:0 4px}
+.tools button{padding:2px 9px}
+.note{margin:0;color:var(--dim);font-size:13.5px}
+ol.note{padding-left:20px}
+canvas{display:block;width:100%;height:auto;align-self:center;border:1px solid var(--line);background:#000}
+#warn{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+#warn li{border-left:3px solid var(--warn);padding:4px 10px;background:var(--code);font-size:13.5px}
+#code{height:420px;font:12px/1.5 "Cascadia Mono",Consolas,monospace;white-space:pre;overflow:auto;resize:vertical}
+code{font-family:"Cascadia Mono",Consolas,monospace;color:var(--text)}
+@media(max-width:1180px){main{grid-template-columns:minmax(280px,380px) minmax(0,1fr)}#out{grid-column:1/-1}}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr);padding:12px}#out{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">DUTC</span>
+  <span class="haz" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <h1>Screen designer</h1>
+  <span class="sub">Lay out a Space Engineers LCD screen, get the script.</span>
+</header>
+<noscript><p style="padding:20px">This page builds the script in your browser, so it needs JavaScript.</p></noscript>
+<main>
+  <section id="editor" aria-label="Design"></section>
+
+  <section aria-label="Preview">
+    <h2>Preview</h2>
+    <div class="row">
+      <label class="radio"><input type="radio" name="shape" value="512" checked> Square LCD</label>
+      <label class="radio"><input type="radio" name="shape" value="1024"> Wide LCD</label>
+    </div>
+    <canvas id="cv" role="img" aria-label="Preview of the screen"></canvas>
+    <p id="hint" class="note"></p>
+    <ul id="warn" aria-live="polite"></ul>
+    <p class="note">The numbers are samples. The preview uses your browser's fonts, so letters sit a little differently than in game; <code>tools\preview.ps1</code> draws the script with the game's own font.</p>
+  </section>
+
+  <section id="out" aria-label="Script">
+    <h2>Your script</h2>
+    <div class="row">
+      <button type="button" id="copy">Copy script</button>
+      <button type="button" id="dl">Download .cs</button>
+      <span id="count" class="note"></span>
+    </div>
+    <textarea id="code" readonly spellcheck="false" aria-label="The script"></textarea>
+    <ol class="note">
+      <li>In game, open a Programmable Block, press <b>Edit</b> and paste this over everything.</li>
+      <li>Press <b>Check Code</b>, then <b>OK</b>.</li>
+      <li>Put the tag in the name of an LCD. The screen shows the sample values.</li>
+      <li>Put your real numbers in <code>Read()</code>, or let an AI do it:</li>
+    </ol>
+    <h2>Finish it with an AI</h2>
+    <label>What should the screens show?
+      <textarea id="ask" rows="3" placeholder="For example: the fill level of all hydrogen tanks on my ship, one row per tank"></textarea>
+    </label>
+    <div class="row"><button type="button" id="ai">Copy AI prompt</button></div>
+    <p class="note">Copies the kit's rules for AI assistants (<code>AGENTS.md</code>), your script and your request in one piece. Paste it into any AI chat, then paste the answer into the game. Nothing leaves this page by itself.</p>
+  </section>
+</main>
+
+<!-- The two blocks below are copies of kit/DutcScreenKit.cs and AGENTS.md, written by sync.ps1. Do not edit them here. -->
+<script type="text/plain" id="kit">
+// ===== DUTC SCREEN KIT v1.0 - github.com/WindingDuke77/dutc-ui-kit (MIT) - please keep this line =====
+// The LCD look of the DUTC scripts: header band with hazard stripes, striped list rows, bars,
+// stat tiles, a page scrollbar, and screens found by [TAG] / [TAG:n] in block names.
+// Paste this whole block at the END of your script, then set the first two lines below.
+// It declares "tick" and "PAGE_SECONDS": don't declare your own, and put tick++ first in Main.
+// Parts marked optional can be deleted if you don't use them (scripts have a 100,000 character limit).
+
+Color COL_BRAND = new Color(70, 200, 210); // YOUR accent colour: header stripes, rule, scrollbar
+const string LABEL = "DUTC";               // small label in the top-right corner of every screen
+double PAGE_SECONDS = 3;                   // how long each list page shows before the next
+int tick;                                  // counts runs (Update10 = 6 a second); pages flip on it
+
+// fixed palette: the status colours mean the same thing on every screen
+Color COL_BG    = new Color(8, 10, 16);     // screen background
+Color COL_PANEL = new Color(18, 22, 32);    // header band, row stripes, tiles
+Color COL_FRAME = new Color(95, 105, 125);  // bar frames, divider lines
+Color COL_TEXT  = new Color(210, 220, 235); // normal text
+Color COL_DIM   = new Color(110, 120, 140); // labels, sub-lines, "nothing here" text
+Color COL_GOOD  = new Color(80, 220, 120);  // fine, charging, done
+Color COL_WARN  = new Color(255, 190, 60);  // look at this, draining, busy
+Color COL_BAD   = new Color(255, 80, 70);   // broken, empty, off
+Color COL_BLUE  = new Color(120, 160, 255); // neutral info
+
+// start a screen: script mode, cleared, background drawn. Call frame.Dispose() when done.
+MySpriteDrawFrame Begin(IMyTextSurface s)
+{
+    s.ContentType = ContentType.SCRIPT;
+    s.Script = "";
+    var frame = s.DrawFrame();
+    frame.Add(Box((s.TextureSize - s.SurfaceSize) * 0.5f + s.SurfaceSize * 0.5f, s.SurfaceSize, COL_BG));
+    return frame;
+}
+
+// header band: 4 hazard stripes, the title, the corner label, and the accent rule under it.
+// Content starts about 64 * sc below the top.
+void Head(MySpriteDrawFrame f, Vector2 off, float W, float sc, string title, string right = LABEL)
+{
+    f.Add(Box(off + new Vector2(W * 0.5f, 26f * sc), new Vector2(W, 52f * sc), COL_PANEL));
+    f.Add(Box(off + new Vector2(W * 0.5f, 53.5f * sc), new Vector2(W, 3f * sc), COL_BRAND));
+    for (int i = 0; i < 4; i++)
+        f.Add(new MySprite(SpriteType.TEXTURE, "SquareSimple", off + new Vector2((24f + i * 11f) * sc, 26f * sc),
+            new Vector2(5f * sc, 22f * sc), COL_BRAND, null, TextAlignment.CENTER, 0.5f));
+    f.Add(Txt(title, off + new Vector2(76f * sc, 12f * sc), 0.95f * sc, COL_TEXT, TextAlignment.LEFT));
+    f.Add(new MySprite(SpriteType.TEXT, right, off + new Vector2(W - 16f * sc, 17f * sc), null, COL_DIM, "Monospace", TextAlignment.RIGHT, 0.6f * sc));
+}
+
+MySprite Box(Vector2 pos, Vector2 size, Color c)
+{
+    return new MySprite() { Type = SpriteType.TEXTURE, Data = "SquareSimple",
+        Position = pos, Size = size, Color = c, Alignment = TextAlignment.CENTER };
+}
+
+MySprite Txt(string text, Vector2 pos, float scale, Color c, TextAlignment al = TextAlignment.CENTER)
+{
+    return new MySprite() { Type = SpriteType.TEXT, Data = text, Position = pos,
+        RotationOrScale = scale, Color = c, Alignment = al, FontId = "White" };
+}
+
+// ---- lists ----
+
+// panel-coloured stripe behind every other row (row = 0, 1, 2... on this page)
+void Stripe(MySpriteDrawFrame f, Vector2 off, float W, float y, float h, int row)
+{
+    if (row % 2 == 0) f.Add(Box(off + new Vector2(W * 0.5f, y), new Vector2(W * 0.94f, h), COL_PANEL));
+}
+
+// page counter + scrollbar for a paged list starting at yTop (fractions of H)
+void Footer(MySpriteDrawFrame f, Vector2 off, float W, float H, float sc, float yTop, float listH, int page, int pages, int total)
+{
+    if (pages <= 1) return;
+    float x = W - 7f * sc, top = H * yTop, h = H * listH;
+    f.Add(Box(off + new Vector2(x, top + h * 0.5f), new Vector2(4f * sc, h), COL_PANEL));
+    f.Add(Box(off + new Vector2(x, top + h * (page + 0.5f) / pages), new Vector2(4f * sc, h / pages), COL_BRAND));
+    f.Add(Txt("PAGE " + (page + 1) + "/" + pages + "   (" + total + " TOTAL)", off + new Vector2(W * 0.5f, H * 0.955f), 0.6f * sc, COL_DIM));
+}
+
+// current page for a list: cycles automatically every PAGE_SECONDS
+int Page(int pageCount)
+{
+    if (pageCount <= 1) return 0;
+    int hold = Math.Max(1, (int)(PAGE_SECONDS * 6)); // Update10 = 6 runs/second
+    return (tick / hold) % pageCount;
+}
+
+// ---- widgets (optional) ----
+
+// bar with a frame. c = centre, frac = 0..1, t = frame thickness:
+// 4f * sc for a big gauge, 2f * sc for a bar inside a list row
+void Bar(MySpriteDrawFrame f, Vector2 c, float w, float h, double frac, Color col, float t)
+{
+    f.Add(Box(c, new Vector2(w + t * 2, h + t * 2), COL_FRAME));
+    f.Add(Box(c, new Vector2(w, h), COL_BG));
+    float fw = (float)(w * Clamp01(frac));
+    if (fw > 1) f.Add(Box(c + new Vector2(-w * 0.5f + fw * 0.5f, 0), new Vector2(fw, h), col));
+}
+
+// stat tile with an accent bar on top: small label, big value. cx, cy = centre as fractions of the screen
+void Tile(MySpriteDrawFrame f, Vector2 off, Vector2 size, float cx, float cy, string label, string value, Color accent)
+{
+    float W = size.X, H = size.Y, sc = Math.Min(W, H) / 512f;
+    Vector2 c = off + new Vector2(W * cx, H * cy);
+    f.Add(Box(c, new Vector2(W * 0.42f, H * 0.15f), COL_PANEL));
+    f.Add(Box(c - new Vector2(0, H * 0.075f - 1.5f * sc), new Vector2(W * 0.42f, 3f * sc), accent));
+    f.Add(Txt(label, c - new Vector2(0, H * 0.062f), 0.55f * sc, COL_DIM));
+    f.Add(Txt(value, c - new Vector2(0, H * 0.028f), 1.15f * sc, accent));
+}
+
+// one of the game's built-in sprites ("Circle", "Danger", "Triangle"...), px wide and high
+MySprite Icon(string texture, Vector2 pos, float px, Color c)
+{
+    return new MySprite() { Type = SpriteType.TEXTURE, Data = texture,
+        Position = pos, Size = new Vector2(px, px), Color = c, Alignment = TextAlignment.CENTER };
+}
+
+// ---- text ----
+
+double Clamp01(double v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+string Pct(double a, double b) { return b > 0 ? (a / b * 100).ToString("0") : "0"; }
+string Trunc(string t, int max) { return max > 2 && t.Length > max ? t.Substring(0, max - 2) + ".." : t; }
+// shrink a centered line that would run past the screen edge (fits ~chars at full scale)
+float Fit(string t, float scale, int chars) { return t.Length > chars ? scale * chars / t.Length : scale; }
+
+// ---- finding screens by name tag (optional) ----
+
+// every block that has a screen and a [ in its name, on THIS ship/station only: rotor and
+// piston parts count, ships docked on connectors don't (or a docked ship's script takes over
+// the LCDs of the base it is docked to). Call it every ~10 s, not every run.
+List<IMyTerminalBlock> tagged = new List<IMyTerminalBlock>();
+void FindScreens()
+{
+    GridTerminalSystem.GetBlocksOfType<IMyTextSurfaceProvider>(tagged, b => b.IsSameConstructAs(Me) && b.CustomName.Contains("["));
+}
+
+// all screens tagged [TAG] (give the tag WITHOUT brackets, in capitals): Collect("STATUS", statusScreens)
+void Collect(string tag, List<IMyTextSurface> list)
+{
+    list.Clear();
+    foreach (var b in tagged) AddTagged(b, tag, list);
+}
+
+// adds the screen(s) a block's name asks for with [TAG] or [TAG:n] (n = which screen of a
+// cockpit, from 0). Any case, every [..] group in the name is checked, no screen twice.
+void AddTagged(IMyTerminalBlock b, string tag, List<IMyTextSurface> list)
+{
+    string name = b.CustomName.ToUpper();
+    for (int i = name.IndexOf('['); i >= 0; i = name.IndexOf('[', i + 1))
+    {
+        int end = name.IndexOf(']', i);
+        if (end < 0) break;
+        string inner = name.Substring(i + 1, end - i - 1);
+        int idx = 0, colon = inner.IndexOf(':');
+        if (colon >= 0) { int.TryParse(inner.Substring(colon + 1), out idx); inner = inner.Substring(0, colon); }
+        if (inner.Trim() != tag) continue;
+        var prov = b as IMyTextSurfaceProvider;
+        IMyTextSurface sf = prov != null && idx >= 0 && idx < prov.SurfaceCount ? prov.GetSurface(idx) : b as IMyTextSurface;
+        if (sf != null && !list.Contains(sf)) list.Add(sf);
+    }
+}
+// ===== end of DUTC SCREEN KIT =====
+</script>
+<script type="text/plain" id="agents">
+# Instructions for AI assistants
+
+You are helping someone write or change a Space Engineers programmable block script in the DUTC
+look, using the DUTC Screen Kit (github.com/WindingDuke77/dutc-ui-kit). Follow this file.
+If you are a person: give this file and your script to your AI, or use the "Copy AI prompt"
+button in `designer/index.html`, which packs both.
+
+## What you are writing
+
+- One file of C# that the player pastes into a Programmable Block. The game puts it inside
+  `class Program : MyGridProgram`, so the file holds fields and methods only: no `using` lines,
+  no `namespace`, no `class Program`.
+- C# 6. Not available: tuples, `out var`, pattern matching (`is Type x`, `switch` expressions),
+  local functions, `async`. Available: lambdas, `?.`, `$"..."`, `nameof`, LINQ (slow: keep it out of `Main`).
+- At most 100,000 characters. The kit takes about 8,400.
+- Only what the game lets scripts call. No files, network, threads, reflection or `System.IO`.
+  If you are not sure a call is allowed, say so: only the in-game Check Code button knows the full list.
+- The game calls `public Program()` once, then `public void Main(string argument, UpdateType updateSource)`
+  on every run. `Runtime.UpdateFrequency = UpdateFrequency.Update10;` in `Program()` makes the
+  script run by itself 6 times a second.
+
+## Rules
+
+1. **The kit block stays as it is**, at the end of the script, first line (the credit) included.
+   Change only its `COL_BRAND` and `LABEL` lines. Parts it marks optional may be deleted when unused.
+2. **Do not declare what the kit declares**: `tick`, `PAGE_SECONDS`, `tagged`, `LABEL`, the
+   `COL_...` colours and its function names. Put `tick++;` first in `Main`.
+3. **Every draw function has this shape**, and calls `frame.Dispose()` on every way out, early
+   returns included:
+   ```csharp
+   void DrawMine(IMyTextSurface s)
+   {
+       var frame = Begin(s);
+       Vector2 size = s.SurfaceSize, off = (s.TextureSize - size) * 0.5f;
+       float W = size.X, H = size.Y, sc = Math.Min(W, H) / 512f;
+
+       Head(frame, off, W, sc, "MY TITLE");
+       frame.Add(Txt("HELLO", off + new Vector2(W * 0.5f, H * 0.3f), 1.2f * sc, COL_TEXT));
+       frame.Dispose();
+   }
+   ```
+4. **No fixed pixels.** Every position is `off +` something. Down the screen use fractions of
+   `H`. Sizes in pixels are written for a 512 pixel screen and multiplied by `sc`.
+5. **Colours mean things.** `COL_GOOD` fine, `COL_WARN` needs a look, `COL_BAD` broken or empty,
+   `COL_BLUE` neutral, `COL_TEXT` normal text, `COL_DIM` labels. A value and its bar take the
+   colour of their state. `COL_BRAND` is the script's accent: only the kit draws with it.
+6. **This ship only.** Every block search filters with `b.IsSameConstructAs(Me)`. Without it a
+   ship docked on a connector takes over the base's blocks and screens. `FindScreens()` already does it.
+7. **Be cheap.** Look for blocks every 10 seconds or so (a countdown, as in `starter/Script.cs`),
+   not on every run. Draw when `tick % 3 == 0`. Before reading, drop blocks that are gone:
+   `list.RemoveAll(b => b.Closed);`
+8. **The 50,000 instruction limit.** The game stops a script that goes over it in one run. It
+   counts one per loop pass, per `if` or `else` body entered and per function or lambda call.
+   Work that walks every block of a big base has to be spread over several runs
+   (`Runtime.CurrentInstructionCount`, `Runtime.MaxInstructionCount`). Sorting with a comparer
+   lambda is a common way to hit it: the error then reads "Failed to compare two elements in the array".
+9. **Never a blank screen.** Nothing to show = one `COL_DIM` line in the middle that says why
+   (`NO TANKS FOUND`).
+10. **Words on screens are short and in capitals.** Cut long block names with `Trunc`.
+11. **Tags.** A screen is picked by `[TAG]` in a block's name, in any case. `[TAG:1]` is the
+    second screen of a cockpit. Give `Collect` the tag in capitals without brackets. These are
+    taken by the DUTC scripts, pick others: BATT, POWER, DRAIN, H2, O2, GAS, DOCKED, MAIN, BACKUP,
+    EMS, SOLAR, NIGHT, BAR, BAR-WELD, BAR-GRIND, BAR-MISS, BAR-PROG, BAR-SRC, KIT, KIT-LIST.
+    `[ignore]` on a block means "leave this one alone". In Steam text write
+    `[noparse][H2][/noparse]`: tags like `[h2]` are formatting there.
+
+## The kit, in short
+
+| Call | What it does |
+|---|---|
+| `Begin(s)` | Puts the surface in script mode, draws the background, returns the frame |
+| `Head(frame, off, W, sc, title, right = LABEL)` | Header band, hazard stripes, title, corner text |
+| `Box(centre, size, colour)` | A filled rectangle, for `frame.Add` |
+| `Txt(text, pos, scale, colour, align = CENTER)` | Text, for `frame.Add`. `pos.Y` is the TOP of the line |
+| `Bar(frame, centre, w, h, frac, colour, t)` | Framed bar, `frac` 0..1. Frame `4f * sc` for a big gauge, `2f * sc` in a row |
+| `Tile(frame, off, size, cx, cy, label, value, colour)` | Stat tile. `cx`, `cy` = its centre as fractions of the screen |
+| `Stripe(frame, off, W, y, h, row)` | Stripe behind every other list row |
+| `Page(pageCount)` | The page a long list shows right now (it turns by itself) |
+| `Footer(frame, off, W, H, sc, yTop, listH, page, pages, total)` | Scrollbar and `PAGE 2/3` |
+| `Icon(texture, pos, px, colour)` | A built-in sprite: "Circle", "Danger", "Triangle"... |
+| `Trunc(text, max)` `Fit(text, scale, chars)` `Pct(a, b)` `Clamp01(v)` | Text and number helpers |
+| `FindScreens()` then `Collect("TAG", list)` | The tagged screens of this ship |
+
+Where things go: the first line of content sits near `H * 0.13`, list rows are `0.068` of `H`
+apart and a list ends at `H * 0.93`. `starter/Script.cs` has a full gauge screen and a paged
+list. Copy its list loop instead of writing a new one. `STYLE.md` has every number.
+
+## Mistakes that keep happening
+
+- `Vector2`, sizes and scales are `float`. Write `0.5f`, and cast a `double`: `(float)frac`.
+- A text's position is the top of its line. A box's position is its centre.
+- A forgotten `off +` looks right on a plain LCD and wrong on a cockpit screen.
+- A second `tick`, `Page` or `Box` next to the kit's: the script no longer compiles.
+- `GridTerminalSystem.GetBlocksOfType` on every run: slow on a big base.
+- Dividing by a capacity or a count that is zero when nothing was found.
+- An early `return` in a draw function without `frame.Dispose()`: the screen keeps its old picture.
+
+## Checking
+
+- With this repo on Windows and the game installed,
+  `powershell -ExecutionPolicy Bypass -File verify.ps1` compiles the kit, the starter and the
+  designer's output the way Check Code does. For another script use
+  `tools\check.ps1 -Config your.psd1`, and `tools\preview.ps1` draws its screens to PNG
+  (README.md says how). Look at the PNG before you say a screen looks right.
+- If you cannot run them, say plainly that the script was not compiled. The person then presses
+  Check Code in game and pastes any error back to you.
+- Never say a script was tested in game unless a person did that.
+- Reply with the whole script in one code block, kit included, ready to paste.
+
+## Changing this repo
+
+- `kit/DutcScreenKit.cs` is the one true copy. `starter/Script.cs` and `designer/index.html`
+  carry it unchanged: after a kit change paste it into the starter and run `designer\sync.ps1`
+  (it also copies this file into the page). `verify.ps1` has to pass before a commit.
+- LF line endings. No game files (DLLs, fonts, textures), no personal paths or account names.
+- The designer is one HTML file with no dependencies and no build step. Keep it that way.
+</script>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const KIT = $('kit').textContent.trim(), AGENTS = $('agents').textContent.trim();
+const SELFTEST = location.hash === '#selftest', KEY = 'dutc-designer-v1';
+
+// the palette is read from the kit itself, so the preview cannot drift away from it
+const PAL = {};
+for (const m of KIT.matchAll(/Color COL_(\w+)\s*= new Color\((\d+), (\d+), (\d+)\)/g)) PAL[m[1]] = [+m[2], +m[3], +m[4]];
+if (!PAL.BRAND) { document.body.textContent = 'The kit is missing from this page. Run designer\\sync.ps1.'; throw new Error('kit missing'); }
+
+// tags the DUTC scripts and the starter already use
+const TAKEN = 'BATT POWER DRAIN H2 O2 GAS DOCKED MAIN BACKUP EMS SOLAR NIGHT BAR BAR-WELD BAR-GRIND BAR-MISS BAR-PROG BAR-SRC IGNORE KIT KIT-LIST'.split(' ');
+const NAMES = { gauge: 'Gauge', tiles: 'Two tiles', text: 'Text line', divider: 'Divider line', list: 'List' };
+const NEW = {
+  gauge: () => ({ type: 'gauge', label: 'LEVEL', value: 64, color: 'auto' }),
+  tiles: () => ({ type: 'tiles', a: { label: 'LABEL', value: '0', color: 'TEXT' }, b: { label: 'LABEL', value: '0', color: 'TEXT' } }),
+  text: () => ({ type: 'text', text: 'ALL CLEAR', size: 'm', color: 'DIM' }),
+  divider: () => ({ type: 'divider' }),
+  list: () => ({ type: 'list', noun: 'ITEM', count: 12, style: 'bar' }),
+};
+const COLS = [['TEXT', 'White'], ['DIM', 'Dim'], ['GOOD', 'Green (fine)'], ['WARN', 'Amber (look at this)'], ['BAD', 'Red (broken, empty)'], ['BLUE', 'Blue (neutral)']];
+const STATE = [['auto', 'By value: green, amber, red']].concat(COLS.slice(2));
+const SIZES = { s: 0.65, m: 0.85, l: 1.3 };
+const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+const DEFAULT = { name: 'My Script', accent: hex(PAL.BRAND), label: 'DUTC', ask: '', screens: [{ tag: 'MYTAG', title: 'STATUS', parts: [
+  { type: 'gauge', label: 'CHARGE', value: 64, color: 'auto' },
+  { type: 'divider' },
+  { type: 'tiles', a: { label: 'STORED', value: '1.9 MWh', color: 'GOOD' }, b: { label: 'CAPACITY', value: '3.0 MWh', color: 'BLUE' } },
+  { type: 'tiles', a: { label: 'POWER IN', value: '450 kW', color: 'GOOD' }, b: { label: 'POWER OUT', value: '120 kW', color: 'WARN' } },
+  { type: 'text', text: '6 BATTERIES', size: 'm', color: 'DIM' },
+] }] };
+const fresh = () => JSON.parse(JSON.stringify(DEFAULT));
+
+// ---- text that goes into the script ----
+// no line breaks of any kind: one would end a // comment or a string and let text through as code
+const clean = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]/g, ' ');
+const cs = s => '"' + clean(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; // C# string
+const fl = n => String(+(+n).toFixed(3)) + 'f';                                   // C# float
+const tagOf = t => clean(t).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+const colOf = c => PAL[c] && c !== 'BRAND' ? c : 'TEXT';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rgb = h => { const m = /^#([0-9a-f]{6})$/i.exec(h); if (!m) return PAL.BRAND; const n = parseInt(m[1], 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+const trunc = (t, max) => max > 2 && t.length > max ? t.substring(0, max - 2) + '..' : t;
+
+// every screen gets a tag of its own: an empty one is named, a repeated one is numbered
+function tagsFor(st) {
+  const seen = {};
+  return st.screens.map((s, i) => {
+    let t = tagOf(s.tag) || 'SCREEN' + (i + 1);
+    while (seen[t]) t += '-' + (i + 1);
+    seen[t] = 1;
+    return t;
+  });
+}
+
+// fills in what is missing (an old saved design), and keeps one list per screen, last:
+// a list fills the rest of the screen
+function normalize(st) {
+  for (const k of ['name', 'accent', 'label', 'ask']) st[k] = st[k] == null ? DEFAULT[k] : String(st[k]);
+  if (!Array.isArray(st.screens) || !st.screens.length) st.screens = fresh().screens;
+  st.screens.forEach(s => {
+    const parts = (Array.isArray(s.parts) ? s.parts : []).filter(p => p && NEW[p.type]).map(p => {
+      const d = NEW[p.type](), o = Object.assign({}, d, p);
+      if (p.type === 'tiles') { o.a = Object.assign({}, d.a, p.a); o.b = Object.assign({}, d.b, p.b); }
+      return o;
+    });
+    s.parts = parts.filter(p => p.type !== 'list').concat(parts.filter(p => p.type === 'list').slice(0, 1));
+    s.tag = s.tag == null ? '' : String(s.tag);
+    s.title = s.title == null ? '' : String(s.title);
+  });
+  return st;
+}
+
+// ---- the preview: the kit's drawing functions again, on a canvas ----
+// Game text: y is the TOP of the line. At scale 1 capitals are about 16 px high, their
+// baseline sits 24 px below y, and the letters are wider than the browser's.
+// Measured against pictures from tools\preview.ps1: line widths come out within about 7%.
+// px = font size, base = baseline below y, wide = sideways stretch.
+const SANS = { px: 23, base: 23.8, wide: 1.12, weight: '', family: '"Segoe UI", Arial, sans-serif' };
+const MONO = { px: 33, base: 26.5, wide: 0.9, weight: 'bold ', family: '"Courier New", monospace' };
+function G(ctx, W, H, st, tick) {
+  const sc = Math.min(W, H) / 512;
+  const css = c => 'rgb(' + (c === 'BRAND' ? rgb(st.accent) : PAL[c] || PAL.TEXT).join(',') + ')';
+  const g = {
+    W, H, sc,
+    box(x, y, w, h, c) { ctx.fillStyle = css(c); ctx.fillRect(x - w / 2, y - h / 2, w, h); },
+    txt(t, x, y, scale, c, al, mono) {
+      const f = mono ? MONO : SANS;
+      ctx.save();
+      ctx.fillStyle = css(c); ctx.textAlign = al || 'center';
+      ctx.font = f.weight + f.px * scale + 'px ' + f.family;
+      ctx.translate(x, y + f.base * scale); ctx.scale(f.wide, 1);
+      ctx.fillText(clean(t), 0, 0);
+      ctx.restore();
+    },
+    head(title, right) {
+      g.box(W * 0.5, 26 * sc, W, 52 * sc, 'PANEL'); g.box(W * 0.5, 53.5 * sc, W, 3 * sc, 'BRAND');
+      for (let i = 0; i < 4; i++) {
+        ctx.save(); ctx.translate((24 + i * 11) * sc, 26 * sc); ctx.rotate(0.5);
+        ctx.fillStyle = css('BRAND'); ctx.fillRect(-2.5 * sc, -11 * sc, 5 * sc, 22 * sc); ctx.restore();
+      }
+      g.txt(title, 76 * sc, 12 * sc, 0.95 * sc, 'TEXT', 'left'); g.txt(right, W - 16 * sc, 17 * sc, 0.6 * sc, 'DIM', 'right', true);
+    },
+    bar(x, y, w, h, frac, c, t) {
+      g.box(x, y, w + t * 2, h + t * 2, 'FRAME'); g.box(x, y, w, h, 'BG');
+      const fw = w * Math.max(0, Math.min(1, frac));
+      if (fw > 1) g.box(x - w / 2 + fw / 2, y, fw, h, c);
+    },
+    tile(cx, cy, label, value, c) {
+      const x = W * cx, y = H * cy;
+      g.box(x, y, W * 0.42, H * 0.15, 'PANEL'); g.box(x, y - (H * 0.075 - 1.5 * sc), W * 0.42, 3 * sc, c);
+      g.txt(label, x, y - H * 0.062, 0.55 * sc, 'DIM'); g.txt(value, x, y - H * 0.028, 1.15 * sc, c);
+    },
+    stripe(y, h, row) { if (row % 2 === 0) g.box(W * 0.5, y, W * 0.94, h, 'PANEL'); },
+    footer(yTop, listH, page, pages, total) {
+      if (pages <= 1) return;
+      const x = W - 7 * sc, top = H * yTop, h = H * listH;
+      g.box(x, top + h * 0.5, 4 * sc, h, 'PANEL'); g.box(x, top + h * (page + 0.5) / pages, 4 * sc, h / pages, 'BRAND');
+      g.txt('PAGE ' + (page + 1) + '/' + pages + '   (' + total + ' TOTAL)', W * 0.5, H * 0.955, 0.6 * sc, 'DIM');
+    },
+    page(pages) { return pages <= 1 ? 0 : Math.floor(tick / 18) % pages; }, // 18 runs = PAGE_SECONDS of 3
+  };
+  return g;
+}
+
+// ---- one screen: the script lines for its parts and, when g is given, the same parts on the canvas.
+// Each part works its numbers out once and uses them for both, so the preview shows what the script draws.
+// Returns F = field lines, R = lines for Read(), L = lines for the draw function.
+function screenParts(scr, ids, g) {
+  const F = [], R = [], L = [], fr = Math.fround;
+  const P = (x, y) => 'off + new Vector2(W * ' + fl(x) + ', H * ' + fl(y) + ')';
+  const stateCol = f => f >= 0.5 ? 'GOOD' : f >= 0.2 ? 'WARN' : 'BAD';
+  let y = 0.125, auto = false, noRoom = false;
+  for (const p of scr.parts) {
+    if (p.type === 'gauge') {
+      const id = ids('gauge'), frac = Math.max(0, Math.min(100, +p.value || 0)) / 100, isAuto = p.color === 'auto';
+      const c = isAuto ? 'StateColor(' + id + ')' : 'COL_' + colOf(p.color), jc = isAuto ? stateCol(frac) : colOf(p.color);
+      auto = auto || isAuto;
+      F.push('double ' + id + ' = ' + frac + '; // ' + (clean(p.label) || 'gauge') + ', 0..1');
+      L.push('frame.Add(Txt((' + id + ' * 100).ToString("0") + "%", ' + P(0.5, y) + ', 2.2f * sc, ' + c + '));');
+      L.push('Bar(frame, ' + P(0.5, y + 0.165) + ', W * 0.86f, H * 0.05f, ' + id + ', ' + c + ', 4f * sc);');
+      if (p.label) L.push('frame.Add(Txt(' + cs(p.label) + ', ' + P(0.5, y + 0.21) + ', 0.85f * sc, COL_DIM));');
+      if (g) {
+        g.txt(Math.round(frac * 100) + '%', g.W * 0.5, g.H * y, 2.2 * g.sc, jc);
+        g.bar(g.W * 0.5, g.H * (y + 0.165), g.W * 0.86, g.H * 0.05, frac, jc, 4 * g.sc);
+        if (p.label) g.txt(p.label, g.W * 0.5, g.H * (y + 0.21), 0.85 * g.sc, 'DIM');
+      }
+      y += p.label ? 0.28 : 0.225;
+    } else if (p.type === 'tiles') {
+      [['a', 0.28], ['b', 0.72]].forEach(([k, cx]) => {
+        const t = p[k], id = ids('tile'), c = colOf(t.color);
+        F.push('string ' + id + ' = ' + cs(t.value) + '; // ' + (clean(t.label) || 'tile'));
+        L.push('Tile(frame, off, size, ' + fl(cx) + ', ' + fl(y + 0.075) + ', ' + cs(t.label) + ', ' + id + ', COL_' + c + ');');
+        if (g) g.tile(cx, y + 0.075, t.label, t.value, c);
+      });
+      y += 0.175;
+    } else if (p.type === 'text') {
+      const s = SIZES[p.size] || SIZES.m, c = colOf(p.color);
+      L.push('frame.Add(Txt(' + cs(p.text) + ', ' + P(0.5, y) + ', ' + fl(s) + ' * sc, COL_' + c + '));');
+      if (g) g.txt(p.text, g.W * 0.5, g.H * y, s * g.sc, c);
+      y += s * 0.058 + 0.02; // a line is 28.8 px high at scale 1 = 0.056 of a 512 px screen
+    } else if (p.type === 'divider') {
+      L.push('frame.Add(Box(' + P(0.5, y + 0.015) + ', new Vector2(W * 0.94f, 2f * sc), COL_FRAME));');
+      if (g) g.box(g.W * 0.5, g.H * (y + 0.015), g.W * 0.94, 2 * g.sc, 'FRAME');
+      y += 0.055;
+    } else if (p.type === 'list') {
+      const bar = p.style !== 'value', id = ids('rows'), nm = id + 'Name', vl = id + (bar ? 'Frac' : 'Text');
+      const count = Math.max(0, Math.min(200, Math.floor(+p.count || 0))), noun = clean(p.noun) + ' ', y3 = +y.toFixed(3);
+      const chars = bar ? 0.4 : 0.6, yEmpty = (y3 + 0.93) / 2 - 0.03;
+      auto = auto || bar; noRoom = y3 > 0.93 - 0.068;
+      F.push('List<string> ' + nm + ' = new List<string>(); // list rows: the name on the left');
+      F.push(bar ? 'List<double> ' + vl + ' = new List<double>(); // ...and how full its bar is, 0..1' : 'List<string> ' + vl + ' = new List<string>(); // ...and the text on the right');
+      R.push('// SAMPLE ROWS so the list shows something: replace them with your own');
+      R.push(nm + '.Clear(); ' + vl + '.Clear();');
+      R.push('for (int i = 0; i < ' + count + '; i++) { ' + nm + '.Add(' + cs(noun) + ' + (i + 1)); ' + vl + '.Add(' + (bar ? '((i * 37) % 101) / 100.0' : '((i * 37) % 101 * 10).ToString()') + '); }');
+      L.push('// rows start at y and are step apart (fractions of the height); a list ends at 0.93',
+        'int total = ' + nm + '.Count;',
+        'float y = ' + fl(y3) + ', step = 0.068f;',
+        'int maxRows = Math.Max(1, (int)((0.93f - y) / step));',
+        'int pageCount = (total + maxRows - 1) / maxRows;',
+        'int page = Page(pageCount);',
+        'int start = page * maxRows;',
+        'int maxChars = (int)(W * ' + fl(chars) + ' / (12f * sc)); // about 12 px per character at row size',
+        'if (total == 0) frame.Add(Txt("NOTHING TO SHOW", ' + P(0.5, yEmpty) + ', 0.9f * sc, COL_DIM));',
+        'for (int i = start; i < total && i < start + maxRows; i++)',
+        '{',
+        '    float ry = H * (y + (i - start) * step);',
+        '    Vector2 rowPos = off + new Vector2(0, ry);',
+        '    Stripe(frame, off, W, ry + H * 0.02f, H * step * 0.9f, i - start);',
+        '    frame.Add(Txt(Trunc(' + nm + '[i], maxChars), rowPos + new Vector2(W * 0.06f, 0), 0.65f * sc, COL_TEXT, TextAlignment.LEFT));');
+      if (bar) L.push(
+        '    Bar(frame, rowPos + new Vector2(W * 0.69f, H * 0.021f), W * 0.26f, 12f * sc, ' + vl + '[i], StateColor(' + vl + '[i]), 2f * sc);',
+        '    frame.Add(Txt((' + vl + '[i] * 100).ToString("0") + "%", rowPos + new Vector2(W * 0.93f, 0), 0.65f * sc, StateColor(' + vl + '[i]), TextAlignment.RIGHT));');
+      else L.push('    frame.Add(Txt(' + vl + '[i], rowPos + new Vector2(W * 0.93f, 0), 0.65f * sc, COL_TEXT, TextAlignment.RIGHT));');
+      L.push('}', 'Footer(frame, off, W, H, sc, y, step * maxRows, page, pageCount, total);');
+      if (g) {
+        const W = g.W, H = g.H, sc = g.sc, step = 0.068;
+        // float maths, as in the script, so a row count on the edge comes out the same
+        const maxRows = Math.max(1, Math.floor(fr(fr(fr(0.93) - fr(y3)) / fr(step))));
+        const pages = Math.floor((count + maxRows - 1) / maxRows), page = g.page(pages), start = page * maxRows;
+        const maxChars = Math.floor(W * chars / (12 * sc));
+        if (count === 0) g.txt('NOTHING TO SHOW', W * 0.5, H * yEmpty, 0.9 * sc, 'DIM');
+        for (let i = start; i < count && i < start + maxRows; i++) {
+          const ry = H * (y3 + (i - start) * step), n = (i * 37) % 101;
+          g.stripe(ry + H * 0.02, H * step * 0.9, i - start);
+          g.txt(trunc(noun + (i + 1), maxChars), W * 0.06, ry, 0.65 * sc, 'TEXT', 'left');
+          if (bar) {
+            g.bar(W * 0.69, ry + H * 0.021, W * 0.26, 12 * sc, n / 100, stateCol(n / 100), 2 * sc);
+            g.txt(n + '%', W * 0.93, ry, 0.65 * sc, stateCol(n / 100), 'right');
+          } else g.txt(String(n * 10), W * 0.93, ry, 0.65 * sc, 'TEXT', 'right');
+        }
+        g.footer(y3, step * maxRows, page, pages, count);
+      }
+      y = 0.93;
+    }
+  }
+  return { F, R, L, auto, noRoom, over: y > 0.97 };
+}
+
+// the kit with its two settings lines set; everything else stays as it is
+function kitFor(st) {
+  const c = rgb(st.accent);
+  return KIT.replace(/Color COL_BRAND = new Color\(\d+, \d+, \d+\);/, 'Color COL_BRAND = new Color(' + c.join(', ') + ');')
+    .replace(/const string LABEL = "[^"]*";/, () => 'const string LABEL = ' + cs(st.label) + ';');
+}
+
+function generate(st) {
+  const tags = tagsFor(st), cnt = {}, ids = p => p + (cnt[p] = (cnt[p] || 0) + 1);
+  const name = clean(st.name).trim() || 'My Script';
+  const F = [], R = [], D = [];
+  let auto = false;
+  st.screens.forEach((scr, i) => {
+    const r = screenParts(scr, ids, null);
+    F.push(...r.F); R.push(...r.R); auto = auto || r.auto;
+    D.push('// ---- [' + tags[i] + '] ' + clean(scr.title) + ' ----',
+      'void DrawScreen' + (i + 1) + '(IMyTextSurface s)',
+      '{',
+      '    var frame = Begin(s);',
+      '    // off = where the visible area starts; sc = 1 on a 512 px screen, so "n * sc" looks the same on any LCD',
+      '    Vector2 size = s.SurfaceSize, off = (s.TextureSize - size) * 0.5f;',
+      '    float W = size.X, H = size.Y, sc = Math.Min(W, H) / 512f;',
+      '',
+      '    Head(frame, off, W, sc, ' + cs(scr.title) + ');',
+      ...r.L.map(l => '    ' + l),
+      '    frame.Dispose();',
+      '}',
+      '');
+  });
+  return [
+    '// ===== ' + name.toUpperCase() + ' =====',
+    '// Laid out with the DUTC Screen Designer, drawn by the DUTC Screen Kit (pasted at the end).',
+    '// Paste the whole file into a Programmable Block. Then put a tag in an LCD\'s name:',
+    ...st.screens.map((scr, i) => '//   [' + tags[i] + '] = ' + (clean(scr.title) || 'screen ' + (i + 1))),
+    '// Cockpit screens: [' + tags[0] + ':1] = second screen, and so on.',
+    '// The screens show SAMPLE VALUES until you put your real numbers in Read().',
+    '',
+    ...(F.length ? ['// ---- what the screens show. Samples: set the real values in Read() ----', ...F, ''] : []),
+    ...st.screens.map((scr, i) => 'List<IMyTextSurface> screens' + (i + 1) + ' = new List<IMyTextSurface>(); // [' + tags[i] + ']'),
+    'int rescan;',
+    '',
+    'public Program()',
+    '{',
+    '    Runtime.UpdateFrequency = UpdateFrequency.Update10; // run 6 times a second, no timer block needed',
+    '}',
+    '',
+    'public void Main(string arg, UpdateType src)',
+    '{',
+    '    tick++;',
+    '    // looking for blocks and screens is the expensive part: every ~10 s is plenty',
+    '    if (--rescan <= 0) { Scan(); rescan = 60; }',
+    '    Read();',
+    '',
+    '    Echo(' + cs(name) + ');',
+    ...st.screens.map((scr, i) => '    Echo("[' + tags[i] + '] screens: " + screens' + (i + 1) + '.Count);'),
+    '',
+    '    if (tick % 3 != 0) return; // drawing twice a second is plenty',
+    ...st.screens.map((scr, i) => '    foreach (var s in screens' + (i + 1) + ') DrawScreen' + (i + 1) + '(s);'),
+    '}',
+    '',
+    '// Runs every ~10 s. Find your blocks here too, from this ship only:',
+    '//   GridTerminalSystem.GetBlocksOfType(myList, b => b.IsSameConstructAs(Me));',
+    'void Scan()',
+    '{',
+    '    FindScreens();',
+    ...st.screens.map((scr, i) => '    Collect("' + tags[i] + '", screens' + (i + 1) + ');'),
+    '}',
+    '',
+    '// Runs 6 times a second. Read your blocks here and set the values the screens show.',
+    'void Read()',
+    '{',
+    ...R.map(l => '    ' + l),
+    '}',
+    '',
+    ...(auto ? ['// green above half, amber above a fifth, red below', 'Color StateColor(double frac) { return frac >= 0.5 ? COL_GOOD : (frac >= 0.2 ? COL_WARN : COL_BAD); }', ''] : []),
+    ...D,
+    kitFor(st),
+    '',
+  ].join('\n');
+}
+
+function aiPrompt(code) {
+  return ['You are helping me finish a Space Engineers programmable block script made with the DUTC Screen Kit.',
+    'Follow these instructions:', '', '===== AGENTS.md =====', AGENTS, '===== end of AGENTS.md =====', '',
+    'My script so far. It came out of the kit\'s screen designer: the screens are laid out, but they show sample values.',
+    '', '```csharp', code.trim(), '```', '',
+    'What I want: ' + (clean(state.ask).trim() || '(write here what the screens should show)'), '',
+    'Keep the layout of the screens. Find the blocks in Scan() and put the real values in Read(). Reply with the complete script in one code block, kit included and unchanged, ready to paste into the game.',
+  ].join('\n');
+}
+
+// ---- the page ----
+let state = fresh(), cur = 0, ptick = 0;
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (!SELFTEST && s && typeof s === 'object') state = normalize(s); } catch (e) { state = fresh(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window: the design just is not kept */ } }
+
+const field = (label, k, v, attrs) => '<label>' + label + '<input data-k="' + k + '" value="' + esc(v) + '" ' + (attrs || '') + '></label>';
+const pick = (label, k, v, opts) => '<label>' + label + '<select data-k="' + k + '">' + opts.map(o => '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
+const btn = (a, text, label, off, pressed) => '<button type="button" data-a="' + a + '"' + (label ? ' aria-label="' + label + '" title="' + label + '"' : '') + (off ? ' disabled' : '') + (pressed == null ? '' : ' aria-pressed="' + pressed + '"') + '>' + text + '</button>';
+const row = (...x) => '<div class="row">' + x.join('') + '</div>';
+
+function partCard(p, i, base, parts) {
+  const k = base + '.parts.' + i + '.', n = NAMES[p.type];
+  const up = i > 0 && p.type !== 'list', down = i < parts.length - 1 && parts[i + 1].type !== 'list';
+  let body;
+  if (p.type === 'gauge') body = row(field('Label under the bar', k + 'label', p.label), field('Sample %', k + 'value', p.value, 'type="number" min="0" max="100"')) + pick('Colour', k + 'color', p.color, STATE);
+  else if (p.type === 'tiles') body = ['a', 'b'].map((s, j) => row(field((j ? 'Right' : 'Left') + ' label', k + s + '.label', p[s].label), field('Sample value', k + s + '.value', p[s].value), pick('Colour', k + s + '.color', p[s].color, COLS))).join('');
+  else if (p.type === 'text') body = field('Text', k + 'text', p.text) + row(pick('Size', k + 'size', p.size, [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']]), pick('Colour', k + 'color', p.color, COLS));
+  else if (p.type === 'list') body = row(field('A row is called', k + 'noun', p.noun), field('Sample rows', k + 'count', p.count, 'type="number" min="0" max="200"')) + pick('Each row shows', k + 'style', p.style, [['bar', 'Name, bar and %'], ['value', 'Name and a value']]) + '<p class="note">A list fills the rest of the screen and turns its pages by itself.</p>';
+  else body = '<p class="note">A thin line across the screen.</p>';
+  return '<fieldset data-part="' + i + '"><legend>' + n + '</legend><div class="tools">' + btn('up:' + i, '&uarr;', 'Move ' + n + ' up', !up) +
+    btn('down:' + i, '&darr;', 'Move ' + n + ' down', !down) + btn('del:' + i, '&times;', 'Remove ' + n) + '</div>' + body + '</fieldset>';
+}
+
+function renderEditor() {
+  const tags = tagsFor(state), s = state.screens[cur], base = 'screens.' + cur, hasList = s.parts.some(p => p.type === 'list');
+  $('editor').innerHTML = '<h2>Script</h2>' + field('Name', 'name', state.name) +
+    row(field('Accent colour', 'accent', hex(rgb(state.accent)), 'type="color"'), field('Corner label', 'label', state.label, 'maxlength="12"')) +
+    '<h2>Screens</h2>' + row(state.screens.map((x, i) => btn('screen:' + i, '[' + esc(tags[i]) + ']', '', false, i === cur)).join('') + btn('addscreen', '+ Screen')) +
+    row(field('Tag (goes in the LCD\'s name)', base + '.tag', s.tag, 'class="tag" maxlength="20"'), field('Title', base + '.title', s.title)) +
+    s.parts.map((p, i) => partCard(p, i, base, s.parts)).join('') +
+    '<div class="row"><span class="note">Add:</span>' + Object.keys(NEW).map(t => btn('add:' + t, NAMES[t], '', t === 'list' && hasList)).join('') + '</div>' +
+    row((state.screens.length > 1 ? btn('delscreen', 'Remove this screen') : '') + btn('reset', 'Start over'));
+}
+
+function drawPreview() {
+  const W = +document.querySelector('input[name=shape]:checked').value, H = 512, cv = $('cv'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const scr = state.screens[cur], cnt = {};
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.maxWidth = W + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = G(ctx, W, H, state, ptick);
+  g.box(W / 2, H / 2, W, H, 'BG'); g.head(scr.title, state.label);
+  return screenParts(scr, p => p + (cnt[p] = (cnt[p] || 0) + 1), g);
+}
+
+function refresh() {
+  save();
+  const tags = tagsFor(state), code = generate(state), t = tags[cur], asked = tagOf(state.screens[cur].tag), warn = [];
+  $('code').value = code;
+  $('count').textContent = code.length.toLocaleString('en-US') + ' of 100,000 characters';
+  document.querySelectorAll('#editor [data-a^="screen:"]').forEach((b, i) => { b.textContent = '[' + tags[i] + ']'; });
+  $('hint').textContent = 'Put [' + t + '] in the name of an LCD to show this screen there. On a cockpit, [' + t + ':1] is its second screen.';
+  $('cv').setAttribute('aria-label', 'Preview of the screen [' + t + '] ' + clean(state.screens[cur].title));
+  const r = drawPreview();
+  if (r.noRoom) warn.push('No room left for list rows. Remove a part above the list.');
+  if (r.over) warn.push('This screen is full: the last part runs off the bottom edge.');
+  if (asked !== t) warn.push(asked ? 'Another screen already uses [' + asked + ']: this one became [' + t + '].' : 'No tag given: this screen became [' + t + '].');
+  if (TAKEN.includes(t)) warn.push('[' + t + '] is already used by a DUTC script or the kit starter. With the same tag both scripts draw on the same screen: pick another.');
+  if (code.length > 100000) warn.push('Too long: the game takes 100,000 characters at most.');
+  $('warn').innerHTML = warn.map(w => '<li>' + esc(w) + '</li>').join('');
+}
+
+function act(a) {
+  const cmd = a.split(':')[0], arg = a.split(':')[1], i = +arg, s = state.screens[cur];
+  let focus = a, part = -1; // where the keyboard goes afterwards: a button, or else a part
+  if (cmd === 'screen') cur = i;
+  else if (cmd === 'addscreen') { state.screens.push({ tag: '', title: 'SCREEN ' + (state.screens.length + 1), parts: [] }); cur = state.screens.length - 1; focus = 'screen:' + cur; }
+  else if (cmd === 'delscreen') { if (!confirm('Remove this screen and its parts?')) return; state.screens.splice(cur, 1); cur = Math.max(0, cur - 1); focus = 'screen:' + cur; }
+  else if (cmd === 'reset') { if (!confirm('Throw this design away and start over?')) return; state = fresh(); cur = 0; $('ask').value = ''; }
+  else if (cmd === 'add' && NEW[arg]) {
+    // a list goes last, anything else lands just above the list
+    part = arg === 'list' || !s.parts.some(p => p.type === 'list') ? s.parts.length : s.parts.length - 1;
+    s.parts.splice(part, 0, NEW[arg]()); focus = '';
+  }
+  else if (cmd === 'del') { s.parts.splice(i, 1); focus = 'add:text'; }
+  else if (cmd === 'up' && i > 0) { s.parts.splice(i - 1, 0, s.parts.splice(i, 1)[0]); part = i - 1; focus = 'up:' + part; }
+  else if (cmd === 'down' && i < s.parts.length - 1) { s.parts.splice(i + 1, 0, s.parts.splice(i, 1)[0]); part = i + 1; focus = 'down:' + part; }
+  normalize(state); renderEditor(); refresh();
+  // a new part: its first field. A moved part: the same button, or one that still works
+  const ed = $('editor'), f = ed.querySelector('[data-a="' + focus + '"]:not(:disabled)') || (cmd === 'add' && ed.querySelector('[data-part="' + part + '"] input')) || ed.querySelector('[data-part="' + part + '"] button:not(:disabled)');
+  if (f) f.focus();
+}
+
+async function copy(text, b) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = $('code'), keep = t.value; t.value = text; t.select(); ok = document.execCommand('copy'); t.value = keep; } // older browsers, some file:// pages
+  b.dataset.t = b.dataset.t || b.textContent;
+  b.textContent = ok ? 'Copied' : 'Could not copy';
+  setTimeout(() => { b.textContent = b.dataset.t; }, 1600);
+}
+
+function download() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('code').value], { type: 'text/plain' }));
+  a.download = (state.name.replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'script') + '.cs';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ---- self-test: open index.html#selftest. check.ps1 does, then compiles and draws the scripts in the result ----
+function tests() {
+  return {
+    d1: fresh(),
+    // every part, quotes and backslashes everywhere, a repeated tag, a colour that does not exist, a value out of range
+    d2: { name: 'Test "quotes" \\ slash', accent: '#ff8a3d', label: 'A"B\\', screens: [
+      { tag: 'all', title: 'ALL "PARTS" \\', parts: [
+        { type: 'text', text: 'SAY "HI" \\ OK', size: 'l', color: 'BLUE' },
+        { type: 'gauge', label: '', value: 12, color: 'auto' },
+        { type: 'divider' },
+        { type: 'tiles', a: { label: 'ONE', value: '1 "x"', color: 'BAD' }, b: { label: 'TWO', value: '2', color: 'nonsense' } },
+        { type: 'list', noun: 'TANK', count: 30, style: 'bar' }] },
+      { tag: '[ALL]', title: 'VALUES', parts: [
+        { type: 'gauge', label: 'FIXED COLOUR', value: 150, color: 'BLUE' },
+        { type: 'text', text: 'small', size: 's', color: 'WARN' },
+        { type: 'list', noun: 'ORE "X"', count: 30, style: 'value' }] }] },
+    // nothing at all, and an empty list
+    d3: { name: '', accent: 'junk', label: '', screens: [{ tag: '', title: '', parts: [] }, { tag: 'tanks', title: 'EMPTY LIST', parts: [{ type: 'list', noun: 'TANK', count: 0, style: 'bar' }] }] },
+  };
+}
+
+// a preview scenario for tools\preview.ps1: runs the script's own Read() and draw functions
+function scenario(st, key, wide) {
+  return ['using Sandbox.ModAPI.Ingame;', 'using VRageMath;', 'namespace PB_' + key, '{', '    public partial class Program', '    {',
+    '        public static string[] PreviewScreens = { ' + st.screens.map((s, i) => '"s' + (i + 1) + '"').join(', ') + ' };',
+    ...(wide ? ['        public static Vector2 PreviewSize = new Vector2(1024, 512);'] : []),
+    '        public void Preview(string screen, IMyTextSurface s)', '        {', '            tick = 0; Read();',
+    ...st.screens.map((s, i) => '            if (screen == "s' + (i + 1) + '") DrawScreen' + (i + 1) + '(s);'),
+    '        }', '    }', '}', ''].join('\n');
+}
+
+function selftest() {
+  const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
+  let designs = [];
+  try {
+    ok('BRAND BG PANEL FRAME TEXT DIM GOOD WARN BAD BLUE'.split(' ').every(n => PAL[n]), 'the palette was not read from the kit');
+    ok(AGENTS.length > 1000, 'AGENTS.md is missing from the page');
+    ok(cs('a"b\\c\nd\u2028e') === '"a\\"b\\\\c d e"', 'cs: quotes, backslashes and line breaks must be made harmless');
+    ok(fl(0.1 + 0.2) === '0.3f' && fl(4) === '4f', 'fl: float literal');
+    ok(tagOf(' [my tag:1] ') === 'MYTAG1', 'tagOf');
+    const tg = tagsFor({ screens: [{ tag: '' }, { tag: 'a' }, { tag: '[A]' }, { tag: 'A-3' }] });
+    ok(new Set(tg).size === 4 && tg[0] === 'SCREEN1' && tg[1] === 'A', 'tagsFor must give every screen its own tag, got ' + tg);
+    ok(generate(fresh()).includes(KIT), 'the default design must carry the kit unchanged');
+    const T = tests(), k0 = KIT.split('\n'), k2 = kitFor(T.d2).split('\n');
+    ok(k2.length === k0.length && k2.filter((l, i) => l !== k0[i]).length === 2, 'kitFor must change the accent and label lines and nothing else');
+    ok(k2.includes('Color COL_BRAND = new Color(255, 138, 61); // YOUR accent colour: header stripes, rule, scrollbar'), 'kitFor: accent');
+    ok(k2.some(l => l.startsWith('const string LABEL = "A\\"B\\\\";')), 'kitFor: label');
+    const n = normalize({ screens: [{ parts: [{ type: 'list' }, { type: 'text' }, { type: 'list' }, { type: 'nope' }, null] }] }).screens[0].parts;
+    ok(n.length === 2 && n[0].type === 'text' && n[1].type === 'list' && n[1].count === 12, 'normalize: one list, last, defaults filled in');
+    ok(screenParts({ parts: [NEW.gauge(), NEW.gauge(), NEW.gauge(), NEW.gauge()] }, p => p, null).over, 'four gauges must be reported as too many');
+    designs = Object.keys(T).map(key => {
+      const st = normalize(T[key]), code = generate(st);
+      ok(code.length < 100000, key + ' is over 100,000 characters');
+      ok(!/[\r\u0085\u2028\u2029]/.test(code), key + ' contains a stray line break');
+      // the preview code has to run for every screen, square and wide, on every page
+      state = st;
+      for (cur = 0; cur < st.screens.length; cur++) for (const w of [512, 1024]) for (ptick = 0; ptick < 72; ptick += 18) {
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = 512;
+        const cnt = {}, g = G(cv.getContext('2d'), w, 512, st, ptick);
+        g.head(st.screens[cur].title, st.label);
+        screenParts(st.screens[cur], p => p + (cnt[p] = (cnt[p] || 0) + 1), g);
+      }
+      ok(aiPrompt(code).includes(AGENTS) && aiPrompt(code).includes(code.trim()), key + ': the AI prompt must carry AGENTS.md and the script');
+      return { key, cs: code, preview: scenario(st, key, key === 'd2') };
+    });
+  } catch (e) { errors.push('the self-test threw: ' + (e && e.stack || e)); }
+  const pre = document.createElement('pre');
+  pre.id = 'selftest';
+  // plain ASCII, so the result survives any console or file encoding on the way to check.ps1
+  pre.textContent = JSON.stringify({ errors, designs }).replace(/[\u007f-\uffff]/g, c => '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4));
+  document.body.appendChild(pre);
+}
+
+if (SELFTEST) selftest();
+else {
+  $('editor').addEventListener('input', e => {
+    const k = e.target.dataset.k;
+    if (!k) return;
+    let o = state; const ks = k.split('.'), last = ks.pop();
+    for (const x of ks) o = o[x];
+    o[last] = e.target.value;
+    refresh();
+  });
+  $('editor').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) act(b.dataset.a); });
+  document.querySelectorAll('input[name=shape]').forEach(r => r.addEventListener('change', drawPreview));
+  $('ask').value = state.ask;
+  $('ask').addEventListener('input', e => { state.ask = e.target.value; save(); });
+  $('copy').addEventListener('click', e => copy($('code').value, e.target));
+  $('ai').addEventListener('click', e => copy(aiPrompt($('code').value), e.target));
+  $('dl').addEventListener('click', download);
+  renderEditor(); refresh();
+  // long lists turn the page every 3 seconds in game; show that, unless the visitor asked for no motion
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { ptick += 18; drawPreview(); }, 3000);
+}
+</script>
+</body>
+</html>
