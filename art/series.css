@@ -1,0 +1,73 @@
+/* DUTC series look, shared by icon.html, hero.html and card.html.
+   Layout sizes live in each template; this file is only the shared parts. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #0b0e13; overflow: hidden; }
+
+.canvas {
+  position: relative; overflow: hidden; color: #e9edf3; font-family: 'Bahnschrift', 'Arial Narrow', sans-serif;
+  background:
+    radial-gradient(ellipse 60% 85% at var(--gx, 76%) 52%, rgba(var(--rgb), 0.07), transparent 70%),
+    linear-gradient(180deg, #11151c 0%, #0a0c11 100%);
+}
+.grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(160, 180, 210, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160, 180, 210, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse 50% 75% at var(--gx, 76%) 50%, #000 20%, transparent 85%);
+}
+.noise { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.09; mix-blend-mode: overlay; pointer-events: none; }
+
+/* left column type */
+.col { position: absolute; display: flex; flex-direction: column; }
+.mid { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.meta {
+  display: flex; align-items: center; gap: 1em;
+  font-family: 'Cascadia Mono', Consolas, monospace; letter-spacing: 0.2em; color: #7a8497; white-space: nowrap;
+}
+.meta .brand { color: #e9edf3; letter-spacing: 0.28em; }
+.hazard { width: 4em; height: 0.875em; background: repeating-linear-gradient(-45deg, var(--accent) 0 0.44em, transparent 0.44em 0.88em); }
+.name { font-weight: 700; font-stretch: 75%; line-height: 0.86; letter-spacing: 0.005em; margin-left: -0.03em; white-space: nowrap; }
+.name .l2 { color: var(--accent); display: block; }
+.big { font-weight: 700; font-stretch: 75%; line-height: 0.9; color: var(--accent); white-space: nowrap; margin-left: -0.03em; }
+.title { font-weight: 600; font-stretch: 85%; color: #e9edf3; }
+.rule { background: var(--accent); }
+.desc { font-weight: 350; font-stretch: 90%; color: #a3acbd; line-height: 1.32; text-wrap: balance; }
+.feats { list-style: none; font-weight: 400; font-stretch: 90%; color: #c3cad6; }
+.feats li { display: flex; align-items: center; gap: 0.7em; }
+.feats li::before { content: ""; width: 0.42em; height: 0.42em; background: var(--accent); flex: none; }
+.tags { font-family: 'Cascadia Mono', Consolas, monospace; color: #5d6779; letter-spacing: 0.03em; white-space: nowrap; }
+.tags span { color: var(--accent); opacity: 0.85; }
+
+/* LCD panel block: everything scales with the panel's own width (cqw) */
+.lcd { position: absolute; container-type: size; }
+.lcd .glow { position: absolute; inset: 8.5%; border-radius: 8.5%; background: rgba(var(--rgb), 0.35); filter: blur(15cqw); opacity: 0.45; }
+.lcd .housing {
+  position: absolute; inset: 0; padding: 5.1cqw;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.10) 0, rgba(255,255,255,0) 3px),
+    linear-gradient(160deg, #3d444f 0%, #2b313a 40%, #1e222a 100%);
+  clip-path: polygon(6.4cqw 0, calc(100% - 6.4cqw) 0, 100% 6.4cqw, 100% calc(100% - 6.4cqw),
+                     calc(100% - 6.4cqw) 100%, 6.4cqw 100%, 0 calc(100% - 6.4cqw), 0 6.4cqw);
+}
+.lcd .screen {
+  position: relative; width: 100%; height: 100%; background: #08090d; overflow: hidden;
+  box-shadow: 0 0 0 2px #0c0e12, 0 0 0 3px rgba(255,255,255,0.05);
+}
+.lcd .screen img { width: 100%; height: 100%; display: block; }
+.lcd .screen::before {
+  content: ""; position: absolute; inset: 0; z-index: 2;
+  box-shadow: inset 0 1.3cqw 3cqw rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.6);
+}
+.lcd .screen::after {
+  content: ""; position: absolute; inset: 0; z-index: 3;
+  background: linear-gradient(125deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 38%);
+}
+.lcd .plate {
+  position: absolute; left: 6.4cqw; top: min(-7.2cqw, -26px); height: max(7.2cqw, 26px); padding: 0 max(4.7cqw, 18px) 0 max(3cqw, 10px);
+  display: flex; align-items: center; white-space: nowrap;
+  font-family: 'Cascadia Mono', Consolas, monospace; font-size: max(3cqw, 13px); letter-spacing: 0.06em; color: #aeb7c6;
+  background: #252a33; clip-path: polygon(0 0, calc(100% - 3cqw) 0, 100% 100%, 0 100%);
+}
+.lcd .plate b { color: var(--accent); font-weight: 400; margin-left: 0.6em; }

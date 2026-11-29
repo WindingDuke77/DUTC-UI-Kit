@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Workshop gallery card for one LCD screen, 1280x720. Usage: card.html#<key>/<screen number from 0> -->
+<link rel="stylesheet" href="series.css">
+<style>
+  html, body, .canvas { width: 1280px; height: 720px; }
+  .col { left: 72px; top: 64px; bottom: 64px; width: 600px; }
+  .meta { font-size: 16px; }
+  .title { font-size: 48px; margin-top: 14px; }
+  .rule { width: 72px; height: 4px; margin: 30px 0 22px; }
+  .desc { font-size: 27px; max-width: 560px; }
+  .hint { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 16px; letter-spacing: 0.04em; color: #5d6779; }
+  .hint span { color: var(--accent); opacity: 0.85; }
+</style>
+</head>
+<body>
+<div class="canvas" id="c"></div>
+<script src="data.js"></script>
+<script src="series.js"></script>
+<script>
+const [k, idx] = hashParts();
+const p = P[k], scr = p.screens[+idx || 0];
+theme(p);
+document.getElementById("c").innerHTML = GRID +
+  `<div class="col">${metaHTML(p.title)}
+     <div class="mid"><div class="big" style="font-size:${fitSize(allTags(), 580, 150)}px">${scr.tag}</div>
+       <div class="title">${scr.title}</div><div class="rule"></div><div class="desc">${scr.blurb}</div></div>
+     <div class="hint">Add <span>${scr.tag}</span> ${scr.hint || HINT_ANY}</div></div>` +
+  lcdHTML(scr, 734, 128, 470) + NOISE;
+</script>
+</body>
+</html>

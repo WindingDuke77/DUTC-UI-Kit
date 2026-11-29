@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Workshop gallery banner, 1920x1080. Usage: hero.html#<key in data.js> -->
+<link rel="stylesheet" href="series.css">
+<style>
+  html, body, .canvas { width: 1920px; height: 1080px; }
+  .canvas { --gx: 72%; }
+  .col { left: 110px; top: 110px; bottom: 110px; width: 760px; }
+  .meta { font-size: 20px; }
+  .rule { width: 96px; height: 6px; margin: 46px 0 30px; }
+  .desc { font-size: 34px; max-width: 720px; }
+  .feats { font-size: 28px; margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+  .tags { font-size: 21px; }
+</style>
+</head>
+<body>
+<div class="canvas" id="c"></div>
+<script src="data.js"></script>
+<script src="series.js"></script>
+<script>
+const p = P[hashParts()[0]];
+theme(p);
+const scr = p.hero.map(i => p.screens[i]);
+let panels;
+if (scr.length >= 3) {
+  // one big panel plus two small ones stacked beside it, all on a shared 250..830 band
+  panels = lcdHTML(scr[0], 930, 250, 580) + lcdHTML(scr[1], 1550, 250, 270) + lcdHTML(scr[2], 1550, 560, 270);
+} else {
+  panels = lcdHTML(scr[0], 1030, 210, 680);
+}
+document.getElementById("c").innerHTML = GRID +
+  `<div class="col">${metaHTML("SE PROGRAMMABLE BLOCK")}
+     <div class="mid">${nameHTML(p, fitSize(allNames(), 740, 250))}<div class="rule"></div>
+       <div class="desc">${p.desc}</div>
+       <ul class="feats">${p.feats.map(f => "<li>" + f + "</li>").join("")}</ul></div>
+     ${tagsHTML(p)}</div>` + panels + NOISE;
+</script>
+</body>
+</html>

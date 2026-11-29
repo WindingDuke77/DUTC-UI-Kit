@@ -1,0 +1,7 @@
+bin/
+obj/
+gen/
+out/
+art/screens/
+art/out/
+__pycache__/

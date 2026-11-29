@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles Programmable Block scripts against the real Space Engineers DLLs
+       (C# 6, like the in-game compiler). Driven by check.ps1, which sets SEBin
+       (the game's Bin64 folder) as an environment variable; MSBuild reads it as a property. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <LangVersion>6</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <PlatformTarget>x64</PlatformTarget>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NoWarn>CS0162;CS0168;CS0169;CS0219;CS0414;CS0649;CS0108;CS0114;CS1998;MSB3277</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="gen\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Sandbox.Common"><HintPath>$(SEBin)\Sandbox.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Sandbox.Game"><HintPath>$(SEBin)\Sandbox.Game.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SpaceEngineers.Game"><HintPath>$(SEBin)\SpaceEngineers.Game.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SpaceEngineers.ObjectBuilders"><HintPath>$(SEBin)\SpaceEngineers.ObjectBuilders.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage"><HintPath>$(SEBin)\VRage.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.Game"><HintPath>$(SEBin)\VRage.Game.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.Library"><HintPath>$(SEBin)\VRage.Library.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.Math"><HintPath>$(SEBin)\VRage.Math.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.Scripting"><HintPath>$(SEBin)\VRage.Scripting.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Collections.Immutable"><HintPath>$(SEBin)\System.Collections.Immutable.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

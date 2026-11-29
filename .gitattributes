@@ -1,0 +1,4 @@
+# everything stays LF. Scripts: the game counts characters, CRLF would cost one more per line.
+# Tools: check.ps1 writes its using-list into the generated wrapper as it is.
+* text=auto eol=lf
+*.png binary

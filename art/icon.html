@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Workshop icon / in-game thumb.png. Laid out at 1440x900, downscaled to the
+     game's native 720x450 (16:10) by render.ps1. Usage: icon.html#<key in data.js> -->
+<link rel="stylesheet" href="series.css">
+<style>
+  html, body, .canvas { width: 1440px; height: 900px; }
+  .canvas { --gx: 74%; }
+  .col { left: 84px; top: 80px; bottom: 80px; width: 630px; }
+  .meta { font-size: 19px; }
+  .rule { width: 84px; height: 5px; margin: 40px 0 26px; }
+  .desc { font-size: 31px; max-width: 610px; }
+  .tags { font-size: 20px; }
+</style>
+</head>
+<body>
+<div class="canvas" id="c"></div>
+<script src="data.js"></script>
+<script src="series.js"></script>
+<script>
+const p = P[hashParts()[0]];
+theme(p);
+document.getElementById("c").innerHTML = GRID +
+  `<div class="col">${metaHTML("SE PROGRAMMABLE BLOCK")}
+     <div class="mid">${nameHTML(p, fitSize(allNames(), 615, 210))}<div class="rule"></div><div class="desc">${p.desc}</div></div>
+     ${tagsHTML(p)}</div>` +
+  lcdHTML(p.screens[p.icon], 756, 168, 600) + NOISE;
+</script>
+</body>
+</html>
