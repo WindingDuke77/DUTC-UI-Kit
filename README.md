@@ -3,6 +3,8 @@
 Make a Space Engineers programmable block script, and its Workshop art, in the look of the
 DUTC scripts: dark screens, a header with hazard stripes, striped lists, clear status colours.
 
+**Design a screen in your browser: [windingduke77.github.io/DUTC-UI-Kit](https://windingduke77.github.io/DUTC-UI-Kit/)**
+
 ![Screens drawn by the starter script and by the four DUTC scripts](img/screens.png)
 
 ## What is in here
@@ -34,7 +36,8 @@ tool in this repo. It has not been run in game yet; if something is off, please 
 
 ## Design a screen in your browser
 
-Download this repo and open [`designer/index.html`](designer/index.html) in a browser. Pick an
+Open the [screen designer](https://windingduke77.github.io/DUTC-UI-Kit/). It is one file,
+[`designer/index.html`](designer/index.html), so it also works offline from a copy of this repo. Pick an
 accent colour and a tag, stack gauges, tiles, text lines and a list, and watch the preview.
 **Copy script** gives you a complete script with the kit already pasted in. It compiles as it
 is and shows sample values; put your real numbers in its `Read()` function.
