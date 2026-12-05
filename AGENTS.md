@@ -60,7 +60,8 @@ button in `designer/index.html`, which packs both.
 11. **Tags.** A screen is picked by `[TAG]` in a block's name, in any case. `[TAG:1]` is the
     second screen of a cockpit. Give `Collect` the tag in capitals without brackets. These are
     taken by the DUTC scripts, pick others: BATT, POWER, DRAIN, H2, O2, GAS, DOCKED, MAIN, BACKUP,
-    EMS, SOLAR, NIGHT, BAR, BAR-WELD, BAR-GRIND, BAR-MISS, BAR-PROG, BAR-SRC, KIT, KIT-LIST.
+    EMS, SOLAR, NIGHT, BAR, BAR-WELD, BAR-GRIND, BAR-MISS, BAR-PROG, BAR-SRC, REFUEL, ON-DOCK,
+    ON-UNDOCK, ON-FULL, DOCK-OFF, KEEP, KIT, KIT-LIST.
     `[ignore]` on a block means "leave this one alone". In Steam text write
     `[noparse][H2][/noparse]`: tags like `[h2]` are formatting there.
 
