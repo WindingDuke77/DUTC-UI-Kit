@@ -17,6 +17,8 @@ namespace PBRender
     {
         public readonly Dictionary<string, object> Props = new Dictionary<string, object>();
         public Func<string, object[], object> OnCall;
+        // OnCall returns this for a void method it answered itself (it filled a list argument)
+        public static readonly object Handled = new object();
         readonly Dictionary<string, object> children = new Dictionary<string, object>();
 
         public Fake(Type t) : base(t) { }
@@ -38,7 +40,8 @@ namespace PBRender
             else
             {
                 if (OnCall != null) ret = OnCall(name, mc.Args);
-                if (ret == null)
+                if (ret == Handled) ret = null;
+                else if (ret == null)
                 {
                     // collection out-params (GetBlocksOfType etc.) come back empty
                     foreach (var a in mc.Args) { var l = a as IList; if (l != null && !l.IsReadOnly) l.Clear(); }
